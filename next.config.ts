@@ -1,6 +1,8 @@
 import type { NextConfig } from 'next';
 
 const config: NextConfig = {
+  // Separate preview builds avoid overwriting a running production server.
+  distDir: process.env.LMS_BUILD_DIR || '.next',
   turbopack: { root: process.cwd() },
   poweredByHeader: false,
   async headers() {

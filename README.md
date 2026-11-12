@@ -1,5 +1,9 @@
 # LMS with Next.js
 
+## Student frontend preview
+
+The Learnly student demo is now available at `/`. It includes demo entry, a dashboard, a searchable course catalogue, course details, saved courses, enrollment and lesson-progress interactions, and profile preferences. See `docs/student-demo.md` for a walkthrough and limitations. This is browser-only demo access, not secure authentication; no server database writes occur.
+
 The LMS foundation now uses Next.js App Router, TypeScript, and Prisma/PostgreSQL. This project lives in the current `LMS project` directory. The previous NestJS project remains in its original location as a reference.
 
 ## Run

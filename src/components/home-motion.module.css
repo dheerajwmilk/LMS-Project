@@ -1,0 +1,16 @@
+.top { position: fixed; inset: 0 0 auto; height: 2px; background: linear-gradient(90deg,#8f7832,#f4d83b); transform: scaleX(0); transform-origin: left; z-index: 60; pointer-events: none; box-shadow: 0 0 12px #f4d83b55; }
+.rail { position: fixed; right: 16px; top: 50%; transform: translateY(-50%); width: 58px; z-index: 4; pointer-events: none; display: flex; align-items: center; flex-direction: column; gap: 17px; }
+.rail > span { font: 6px/1.4 Arial,sans-serif; letter-spacing: .15em; color: #929079; white-space: nowrap; }
+.rail svg { width: 48px; height: 290px; overflow: visible; }
+.track { stroke: #38372a; stroke-width: 1.5; }
+.fill,.trailFill { stroke: #e8d268; stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; stroke-linecap: round; }
+.head { fill: #fff1a7; filter: drop-shadow(0 0 5px #f4d83b); }
+.trail { color: #d2bf61; margin: 28px 0 0; }
+.trail svg { width: 100%; height: 78px; overflow: visible; }
+.trail > div { display: flex; justify-content: space-between; padding: 4px 2%; color: #a59c78; font-size: 8px; letter-spacing: .15em; }
+.end { fill: #343226; stroke: #c0ae5e; stroke-width: 1.5; }
+@media(max-width:1350px) { .rail { display: none; } }
+@media(max-width:640px) { .trail { margin-top: 18px; }.trail svg { height: 55px; }.trail > div { font-size: 7px; } }
+
+.progressTrack { position: fixed; inset: 0 0 auto; height: 5px; z-index: 60; background: #302d21; pointer-events: none; }
+.progressTrack .top { position: absolute; height: 100%; background: linear-gradient(90deg,#bc9c35,#f4d83b,#fff0a2); }

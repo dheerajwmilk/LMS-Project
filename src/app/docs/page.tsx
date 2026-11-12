@@ -7,7 +7,7 @@ const endpoints = [
 ];
 
 export default function Docs() {
-  return <main><p className="eyebrow">LMS / API REFERENCE</p><h1>Start with a request.</h1>
+  return <main className="api-docs"><p className="eyebrow">LMS / API REFERENCE</p><h1>Start with a request.</h1>
     <p>These read-only GET endpoints demonstrate the backend foundation. Readiness runs SELECT 1 only and does not verify database tables.</p>
     <ul>{endpoints.map(([path, description]) => <li key={path}><a href={path}><code>GET {path}</code></a><p>{description}</p></li>)}</ul>
     <p>This reference replaces the NestJS Swagger screen. Authentication and course endpoints are not implemented yet.</p>

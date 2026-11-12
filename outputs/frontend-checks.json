@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "results": [
+    "Demo login and dashboard",
+    "Search, category filter, and empty state",
+    "Save course and wishlist",
+    "Enrollment, lesson completion, and reload persistence",
+    "Daily goal and checklist",
+    "Mobile layout and navigation",
+    "Sign out"
+  ],
+  "errors": []
+}

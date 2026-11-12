@@ -7,3 +7,5 @@ src/generated/
 *.tsbuildinfo
 *.log
 coverage/
+
+.next-*/

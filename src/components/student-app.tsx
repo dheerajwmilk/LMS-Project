@@ -14,9 +14,9 @@ import {
 import { Icon } from "./icon";
 import { CourseArt } from "./course-art";
 import { DashboardIntro } from "./dashboard-intro";
+import { WeeklyChart } from "./weekly-chart";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -53,11 +53,8 @@ const navItems = [
 
 function Logo() {
   return (
-    <span className="brand">
-      <span className="brand-symbol">
-        <Icon name="graduate" size={24} />
-      </span>
-      learnly<span className="brand-period">.</span>
+    <span className="brand wordmark">
+      <span>learn</span>ly
     </span>
   );
 }
@@ -66,13 +63,15 @@ function Empty({ title, text }: { title: string; text: string }) {
   return (
     <div className="empty-state">
       <span className="empty-icon">
-        <Icon name="book" size={28} />
+        <Icon name="book" size={18} />
       </span>
       <h3>{title}</h3>
       <p>{text}</p>
-      <Link className="button primary" href="/courses">
-        Explore courses <Icon name="arrow" size={16} />
-      </Link>
+      <Button asChild>
+        <Link href="/courses">
+          Explore courses <Icon name="arrow" size={16} />
+        </Link>
+      </Button>
     </div>
   );
 }
@@ -182,7 +181,7 @@ export default function StudentApp() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     } catch {
-      setToast("Changes work for this visit. Browser storage is unavailable.");
+      setToast("Changes last for this visit only. Browser storage is unavailable");
     }
   }
   function login(next: DemoProfile) {
@@ -204,14 +203,14 @@ export default function StudentApp() {
     });
     setToast(
       isSaved
-        ? "Removed from saved courses."
-        : "Saved for your next learning adventure.",
+        ? "Removed from saved courses"
+        : "Saved for later",
     );
   }
   function enroll(course: Course) {
     if (!state.enrolled.includes(course.id))
       update({ ...state, enrolled: [...state.enrolled, course.id] });
-    setToast(`You're enrolled in ${course.title}.`);
+    setToast(`Enrolled in ${course.title}`);
   }
   function completeLesson(course: Course, index: number) {
     const existing = state.completed[course.id] ?? [];
@@ -222,8 +221,8 @@ export default function StudentApp() {
     });
     setToast(
       existing.length + 1 === course.lessons.length
-        ? "Course completed. Look at you go!"
-        : "Lesson completed. One step closer!",
+        ? "Course completed"
+        : "Lesson marked complete",
     );
   }
 
@@ -231,8 +230,7 @@ export default function StudentApp() {
     return (
       <div className="app-loading">
         <Logo />
-        <span className="loading-dot" />
-        <p>Getting your space ready…</p>
+        <p>Loading your workspace</p>
       </div>
     );
   if (!profile || pathname === "/login" || pathname === "/")
@@ -264,6 +262,12 @@ export default function StudentApp() {
             : pathname === "/profile"
               ? "Your profile"
               : "Course overview";
+  const upNext = enrolled.find(
+    (course) => courseProgress(course, state) < 100,
+  );
+  const alsoInProgress = enrolled.filter(
+    (course) => course !== upNext && courseProgress(course, state) < 100,
+  );
   const selectedCourse = pathname.startsWith("/courses/")
     ? courses.find((course) => course.id === pathname.split("/")[2])
     : undefined;
@@ -285,14 +289,7 @@ export default function StudentApp() {
       >
         <Logo />
       </Link>
-      <div className="workspace-name">
-        <span className="workspace-avatar">L</span>
-        <div>
-          Student workspace<small>Early access</small>
-        </div>
-        <span className="workspace-dot" />
-      </div>
-      <span className="nav-caption">LEARN & GROW</span>
+      <span className="nav-caption">Learn</span>
       <nav aria-label="Main navigation">
         {navItems.map((item) => (
           <Link
@@ -301,42 +298,31 @@ export default function StudentApp() {
             className={`nav-item ${pathname === item.href || (item.href === "/courses" && pathname.startsWith("/courses/")) ? "active" : ""}`}
             aria-current={pathname === item.href ? "page" : undefined}
           >
-            <Icon name={item.icon} />
+            <Icon name={item.icon} size={16} />
             <span>{item.label}</span>
             {item.href === "/my-learning" && <b>{enrolled.length}</b>}
           </Link>
         ))}
       </nav>
       <div className="sidebar-bottom">
-        <div className="sidebar-note">
-          <span className="note-spark">✳</span>
-          <strong>
-            A little every day.
-            <br />A long way together.
-          </strong>
-          <p>Your future self will thank you.</p>
-          <Link href="/courses">
-            Find your next course <Icon name="arrow" size={15} />
-          </Link>
-        </div>
         <Link
           href="/profile"
           className={`nav-item ${pathname === "/profile" ? "active" : ""}`}
         >
-          <Icon name="settings" />
-          <span>Profile & preferences</span>
+          <Icon name="settings" size={16} />
+          <span>Profile and preferences</span>
         </Link>
         <Button
           variant="ghost"
           className="nav-item"
           onClick={() =>
             setToast(
-              "Demo tip: explore a course, enroll, and mark a preview lesson complete. Progress is saved in this browser.",
+              "Explore a course, enroll and mark a lesson complete. Progress is saved in this browser",
             )
           }
         >
-          <Icon name="help" />
-          <span>Help & getting started</span>
+          <Icon name="help" size={16} />
+          <span>Help and getting started</span>
         </Button>
         <Button
           variant="ghost"
@@ -352,7 +338,6 @@ export default function StudentApp() {
             <strong>{profile.name}</strong>
             <small>Student account</small>
           </span>
-          <Icon name="chevron" size={16} />
         </Button>
       </div>
     </>
@@ -380,17 +365,16 @@ export default function StudentApp() {
               onClick={() => setMenuOpen(true)}
               aria-label="Open navigation"
             >
-              <Icon name="menu" />
+              <Icon name="menu" size={18} />
             </Button>
             <span className="breadcrumb">
-              Workspace <Icon name="chevron" size={13} />{" "}
+              <span>Workspace</span>
+              <Icon name="chevron" size={14} />
               <strong>{pageTitle}</strong>
             </span>
           </div>
           <div className="topbar-right">
-            <Badge variant="outline" className="demo-badge">
-              <span /> Student demo
-            </Badge>
+            <span className="demo-badge">Demo</span>
             <Popover>
               <PopoverTrigger asChild>
                 <Button
@@ -399,27 +383,21 @@ export default function StudentApp() {
                   className="icon-button"
                   aria-label="Show notifications"
                 >
-                  <Icon name="bell" />
+                  <Icon name="bell" size={16} />
                   <i className="notification-dot" />
                 </Button>
               </PopoverTrigger>
-              <PopoverContent align="end" className="w-80 p-5">
-                <Badge variant="secondary" className="mb-3">
-                  A LITTLE ENCOURAGEMENT
-                </Badge>
-                <h3 className="font-semibold">Your next chapter is waiting.</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  Even 15 minutes is a great start. Make a little time for
-                  yourself today.
+              <PopoverContent align="end" sideOffset={8} className="notification w-80 p-4">
+                <p className="notification-meta">Demo notification</p>
+                <h3>Pick up where you left off</h3>
+                <p className="notification-text">
+                  Even 15 minutes counts toward your daily goal.
                 </p>
                 <Button asChild className="mt-4 w-full">
                   <Link href="/my-learning">
                     Continue learning <Icon name="arrow" size={16} />
                   </Link>
                 </Button>
-                <p className="mt-3 text-xs text-muted-foreground">
-                  Demo notification
-                </p>
               </PopoverContent>
             </Popover>
             <Link
@@ -434,21 +412,26 @@ export default function StudentApp() {
         <main className="dashboard-content">
           {pathname === "/dashboard" && (
             <>
-              <DashboardIntro name={profile.name} enrolled={enrolled.length} done={doneLessons} total={totalLessons} finished={finished.length} goal={state.goal} onGoal={(goal) => update({ ...state, goal })} />
+              <DashboardIntro upNext={upNext} completed={upNext ? state.completed[upNext.id] ?? [] : []} enrolled={enrolled.length} done={doneLessons} total={totalLessons} finished={finished.length} library={courses.length} goal={state.goal} onGoal={(goal) => update({ ...state, goal })} />
               <div className="learning-layout">
                 <Panel
-                  title="Continue learning"
-                  action={
-                    <Link className="text-link" href="/my-learning">
-                      View all <Icon name="arrow" size={14} />
-                    </Link>
-                  }
-                  className="continue-panel"
+                  title="This week"
+                  action={<span className="panel-meta">Sample activity</span>}
+                  className="chart-panel"
                 >
-                  {enrolled
-                    .filter((course) => courseProgress(course, state) < 100)
-                    .slice(0, 2)
-                    .map((course) => (
+                  <WeeklyChart goal={state.goal} />
+                </Panel>
+                <div className="side-stack">
+                  <Panel
+                    title="Also in progress"
+                    action={
+                      <Link className="text-link" href="/my-learning">
+                        View all <Icon name="arrow" size={14} />
+                      </Link>
+                    }
+                    className="continue-panel"
+                  >
+                    {alsoInProgress.slice(0, 3).map((course) => (
                       <Link
                         className="continue-course"
                         href={`/courses/${course.id}`}
@@ -456,14 +439,7 @@ export default function StudentApp() {
                       >
                         <CourseArt course={course} compact />
                         <div className="continue-info">
-                          <span className={`category-text ${course.color}`}>
-                            {course.category}
-                          </span>
                           <h3>{course.title}</h3>
-                          <p>
-                            {course.instructor} <span>·</span>{" "}
-                            {course.lessons.length} lessons
-                          </p>
                           <div className="progress-row">
                             <Progress
                               value={courseProgress(course, state)}
@@ -473,79 +449,57 @@ export default function StudentApp() {
                             <small>{courseProgress(course, state)}%</small>
                           </div>
                         </div>
-                        <span className="continue-play">
-                          <Icon name="play" size={17} />
-                        </span>
                       </Link>
                     ))}
-                  {enrolled.filter(
-                    (course) => courseProgress(course, state) < 100,
-                  ).length === 0 && (
-                    <Empty
-                      title="Ready for a new chapter?"
-                      text="Find a course and start something good."
-                    />
-                  )}
-                </Panel>
-                <Panel
-                  title="Your next steps"
-                  action={<span className="muted tiny">Checklist</span>}
-                  className="tasks-panel"
-                >
-                  {[
-                    "Finish one lesson",
-                    "Explore a new topic",
-                    "Make time for practice",
-                  ].map((task, index) => (
-                    <Button
-                      variant="ghost"
-                      key={task}
-                      className={`task-row ${state.tasks.includes(task) ? "task-done" : ""}`}
-                      onClick={() =>
-                        update({
-                          ...state,
-                          tasks: state.tasks.includes(task)
-                            ? state.tasks.filter((item) => item !== task)
-                            : [...state.tasks, task],
-                        })
-                      }
-                      aria-pressed={state.tasks.includes(task)}
-                    >
-                      <span className="task-check">
-                        {state.tasks.includes(task) && (
-                          <Icon name="check" size={13} />
-                        )}
-                      </span>
-                      <span>
+                    {alsoInProgress.length === 0 && (
+                      <p className="panel-empty">
+                        Nothing else in progress. Finish your current course or
+                        pick another from the library.
+                      </p>
+                    )}
+                  </Panel>
+                  <Panel
+                    title="Your next steps"
+                    action={<span className="panel-meta">{state.tasks.length} of 3 done</span>}
+                    className="tasks-panel"
+                  >
+                    {[
+                      "Finish one lesson",
+                      "Explore a new topic",
+                      "Make time for practice",
+                    ].map((task) => (
+                      <Button
+                        variant="ghost"
+                        key={task}
+                        className={`task-row ${state.tasks.includes(task) ? "task-done" : ""}`}
+                        onClick={() =>
+                          update({
+                            ...state,
+                            tasks: state.tasks.includes(task)
+                              ? state.tasks.filter((item) => item !== task)
+                              : [...state.tasks, task],
+                          })
+                        }
+                        aria-pressed={state.tasks.includes(task)}
+                      >
+                        <span className="task-check">
+                          {state.tasks.includes(task) && (
+                            <Icon name="check" size={12} />
+                          )}
+                        </span>
                         <strong>{task}</strong>
-                        <small>
-                          {
-                            [
-                              "A little closer to your goal",
-                              "Follow your curiosity",
-                              "Put your new skills to work",
-                            ][index]
-                          }
-                        </small>
-                      </span>
-                    </Button>
-                  ))}
-                  <div className="task-note">
-                    <Icon name="spark" size={16} />
-                    <span>Progress over perfection. Always.</span>
-                  </div>
-                </Panel>
+                      </Button>
+                    ))}
+                  </Panel>
+                </div>
               </div>
               <div className="section-heading">
                 <div>
-                  <h2>A little inspiration for what&apos;s next</h2>
-                  <p>
-                    Handpicked possibilities. Find something that feels like
-                    you.
-                  </p>
+                  <h2>More courses to try</h2>
+                  <p>From the library, not enrolled yet</p>
                 </div>
                 <Link className="text-link" href="/courses">
-                  Browse all courses <Icon name="arrow" size={15} />
+                  Browse all courses <Icon name="arrow" size={14} />
                 </Link>
               </div>
               <div className="course-grid">
@@ -562,21 +516,13 @@ export default function StudentApp() {
             <>
               <div className="page-heading">
                 <div>
-                  <div className="eyebrow">
-                    {pathname === "/courses"
-                      ? "FOLLOW YOUR CURIOSITY"
-                      : "MAKE PROGRESS YOUR WAY"}
-                  </div>
-                  <h1>
-                    {pageTitle}
-                    <span className="heading-dot">.</span>
-                  </h1>
+                  <h1>{pageTitle}</h1>
                   <p>
                     {pathname === "/courses"
-                      ? "Your next skill, new perspective, or big idea starts here."
+                      ? "Practical courses in design, development, marketing and data"
                       : pathname === "/saved"
-                        ? "Good things to come back to. Your personal learning wishlist."
-                        : "Every lesson is a little step forward. Keep your momentum going."}
+                        ? "Courses you saved to come back to"
+                        : "Courses you are enrolled in and how far along you are"}
                   </p>
                 </div>
                 <span className="catalogue-count">
@@ -588,28 +534,11 @@ export default function StudentApp() {
                   courses
                 </span>
               </div>
-              {pathname === "/courses" && (
-                <div className="catalogue-banner">
-                  <div>
-                    <span className="pill">THE LEARNLY LIBRARY</span>
-                    <h2>Skills worth building.</h2>
-                    <p>
-                      Practical courses. Thoughtful teachers. Your own pace.
-                    </p>
-                  </div>
-                  <span className="catalogue-spark">✳</span>
-                  <div className="catalogue-stack">
-                    <span>CREATE.</span>
-                    <span>BUILD.</span>
-                    <span>GROW.</span>
-                  </div>
-                </div>
-              )}
               <div className="catalogue-controls">
                 <label className="search-input">
-                  <Icon name="search" size={18} />
+                  <Icon name="search" size={16} />
                   <Input
-                    placeholder="Find your next course…"
+                    placeholder="Search courses"
                     aria-label="Search courses"
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
@@ -728,20 +657,20 @@ export default function StudentApp() {
                       title={
                         query
                           ? "No courses found"
-                          : "A little space for something new"
+                          : "No courses here yet"
                       }
                       text={
                         query
-                          ? "Try a different name, instructor, or filter."
-                          : "Explore the catalogue and find your next learning adventure."
+                          ? "Try a different name, instructor or filter"
+                          : "Save or enroll in a course from the library and it shows up here"
                       }
                     />
                     {(query ||
                       level !== "All levels" ||
                       category !== "All courses") && (
                       <Button
-                        variant="ghost"
-                        className="button white reset-filters"
+                        variant="outline"
+                        className="reset-filters"
                         onClick={() => {
                           setQuery("");
                           setLevel("All levels");
@@ -768,8 +697,8 @@ export default function StudentApp() {
           )}
           {pathname.startsWith("/courses/") && !selectedCourse && (
             <Empty
-              title="We couldn't find this course"
-              text="There are plenty of other good places to start."
+              title="Course not found"
+              text="It may have been removed from the sample library"
             />
           )}
           {pathname === "/profile" && (
@@ -784,7 +713,7 @@ export default function StudentApp() {
                 } catch {
                   /* Keep changes for this visit. */
                 }
-                setToast("Profile updated for this demo session.");
+                setToast("Profile updated for this demo session");
               }}
               onGoal={(goal) => update({ ...state, goal })}
               onLogout={() => {
@@ -799,10 +728,8 @@ export default function StudentApp() {
             />
           )}
           <footer className="app-footer">
-            <span>
-              Made for your next chapter. <strong>learnly.</strong>
-            </span>
-            <span>First-stage demo · Sample courses & activity</span>
+            <span>Learnly</span>
+            <span>First-stage demo · Sample courses and activity</span>
           </footer>
         </main>
       </div>
@@ -821,7 +748,7 @@ function CourseCard({
 }) {
   const enrolled = state.enrolled.includes(course.id);
   return (
-    <Card className="course-card group gap-0 p-0 shadow-none">
+    <Card className="course-card has-cover gap-0 p-0 shadow-none">
       <div className="course-cover">
         <Link
           href={`/courses/${course.id}`}
@@ -836,16 +763,14 @@ function CourseCard({
           aria-label={`${state.saved.includes(course.id) ? "Unsave" : "Save"} ${course.title}`}
           aria-pressed={state.saved.includes(course.id)}
         >
-          <Icon name="bookmark" size={17} />
+          <Icon name="bookmark" size={16} />
         </Button>
       </div>
       <div className="course-card-body">
         <div className="course-meta">
-          <span className={`category-text ${course.color}`}>
-            {course.category}
-          </span>
+          <span>{course.level}</span>
           <span>
-            <Icon name="star" size={13} />
+            <Icon name="star" size={12} />
             {course.rating}
           </span>
         </div>
@@ -853,9 +778,7 @@ function CourseCard({
           <h3>{course.title}</h3>
         </Link>
         <div className="instructor">
-          <span className={`tiny-avatar ${course.color}`}>
-            {course.initials}
-          </span>
+          <span className="tiny-avatar">{course.initials}</span>
           {course.instructor}
         </div>
         {enrolled ? (
@@ -877,15 +800,8 @@ function CourseCard({
           </div>
         ) : (
           <div className="course-card-footer">
-            <span>
-              <Icon name="book" size={14} />
-              {course.lessons.length} lessons
-            </span>
-            <span>
-              <Icon name="clock" size={14} />
-              {course.duration}
-            </span>
-            <span>{course.level}</span>
+            <span>{course.lessons.length} lessons</span>
+            <span>{course.duration}</span>
           </div>
         )}
       </div>
@@ -896,6 +812,7 @@ function CourseCard({
 function Login({ onLogin }: { onLogin: (profile: DemoProfile) => void }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const sample = courses[1];
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (name.trim() && email.trim())
@@ -904,76 +821,39 @@ function Login({ onLogin }: { onLogin: (profile: DemoProfile) => void }) {
   return (
     <div className="login-shell">
       <div className="login-story">
-        <Logo />
+        <Link href="/" aria-label="Learnly home">
+          <Logo />
+        </Link>
         <div className="login-story-copy">
-          <Badge className="border border-white/25 bg-white/10 text-white backdrop-blur-md">
-            A SPACE TO LEARN. A PLACE TO GROW.
-          </Badge>
-          <h1>
-            Stay curious.
-            <br />Build your next
-            <br />
-            <em>big thing.</em>
-          </h1>
+          <h1>Pick up exactly where you left off</h1>
           <p>
-            Build skills that move you forward.
-            <br />
-            One small, meaningful step at a time.
+            Your courses, saved lessons and daily goal stay in one place, so
+            every session starts with a clear next step.
           </p>
-          <div className="login-proof">
-            <div className="flex -space-x-3">
-              {["SC", "AM", "OB"].map((initials, index) => (
-                <Avatar
-                  key={initials}
-                  className="size-10 border-2 border-white/40"
-                >
-                  <AvatarFallback
-                    className={
-                      [
-                        "bg-orange-200 text-orange-800",
-                        "bg-indigo-200 text-indigo-800",
-                        "bg-emerald-200 text-emerald-800",
-                      ][index]
-                    }
-                  >
-                    {initials}
-                  </AvatarFallback>
-                </Avatar>
-              ))}
-            </div>
-            <div>
-              <div className="flex gap-0.5 text-amber-300">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <Icon name="star" size={12} key={star} />
-                ))}
-              </div>
-              <span>Thoughtful teachers. Fresh perspectives.</span>
-            </div>
+        </div>
+        <div className="login-card" aria-hidden="true">
+          <div className="up-next-head">
+            <span>Up next</span>
+            <span>{sample.category}</span>
           </div>
-        </div>
-        <div className="login-quote">
-          <Icon name="spark" size={20} />
-          <p>
-            “The beautiful thing about learning is that
-            <br className="hidden sm:block" /> every day can be a new
-            beginning.”
+          <strong>{sample.title}</strong>
+          <p className="up-next-lesson">
+            <span>Lesson 3 of {sample.lessons.length}</span>
+            <mark className="hl">{sample.lessons[2]}</mark>
           </p>
+          <ol className="lesson-track">
+            {sample.lessons.map((lesson, index) => (
+              <li key={lesson} className={index < 2 ? "is-done" : index === 2 ? "is-current" : ""}>
+                {index < 2 && <Icon name="check" size={10} />}
+              </li>
+            ))}
+          </ol>
         </div>
-        <span className="login-photo-credit">
-          A FRESH PERSPECTIVE STARTS HERE
-        </span>
       </div>
       <div className="login-form-side">
-        <Badge variant="outline" className="demo-badge">
-          <span /> Student demo
-        </Badge>
         <div className="login-form-wrap">
-          <div className="login-welcome-icon">
-            <Icon name="graduate" size={28} />
-          </div>
-          <span className="eyebrow">YOUR NEXT CHAPTER</span>
-          <h2>Good to have you here.</h2>
-          <p>Make yourself at home. Let's learn something great.</p>
+          <h2>Sign in to your workspace</h2>
+          <p>Use any name and email. This demo has no passwords.</p>
           <form onSubmit={submit}>
             <label htmlFor="student-name">
               Your name
@@ -982,7 +862,7 @@ function Login({ onLogin }: { onLogin: (profile: DemoProfile) => void }) {
                 required
                 maxLength={60}
                 autoComplete="name"
-                placeholder="e.g. Dheeraj"
+                placeholder="Your name"
                 value={name}
                 onChange={(event) => setName(event.target.value)}
               />
@@ -1001,11 +881,11 @@ function Login({ onLogin }: { onLogin: (profile: DemoProfile) => void }) {
               />
             </label>
             <Button type="submit" size="lg" className="w-full">
-              Enter student workspace <Icon name="arrow" size={18} />
+              Enter student workspace <Icon name="arrow" size={16} />
             </Button>
           </form>
           <div className="login-divider">
-            <span>just looking around?</span>
+            <span>or</span>
           </div>
           <Button
             variant="outline"
@@ -1015,25 +895,18 @@ function Login({ onLogin }: { onLogin: (profile: DemoProfile) => void }) {
               onLogin({ name: "Dheeraj", email: "student@example.com" })
             }
           >
-            Explore with a demo account <Icon name="arrow" size={17} />
+            Explore with a demo account
           </Button>
-          <div className="demo-explainer">
-            <Icon name="help" size={16} />
-            <p>
-              Frontend preview, no password required. This is demo access, not a
-              secure account.
-            </p>
-          </div>
+          <p className="demo-explainer">
+            Frontend preview with no password. This is demo access, not a
+            secure account.
+          </p>
         </div>
-        <span className="login-footer">
-          Your pace. Your potential. Your Learnly.{" "}
-          <span>© {new Date().getFullYear()}</span>
-        </span>
+        <span className="login-footer">© {new Date().getFullYear()} Learnly</span>
       </div>
     </div>
   );
 }
-
 function CourseDetail({
   course,
   state,
@@ -1054,134 +927,155 @@ function CourseDetail({
   const [lesson, setLesson] = useState(
     firstIncomplete < 0 ? 0 : firstIncomplete,
   );
-  const [preview, setPreview] = useState(false);
   const enrolled = state.enrolled.includes(course.id);
+  const unlocked = enrolled || lesson === 0;
   return (
     <>
       <Link className="back-link" href="/courses">
-        ← Back to all courses
+        <Icon name="chevron" size={14} />
+        All courses
       </Link>
       <div className="detail-heading">
-        <span className={`category-text ${course.color}`}>
-          {course.category} <span> / </span> {course.level}
+        <span className="detail-kicker">
+          {course.category} · {course.level}
         </span>
         <h1>{course.title}</h1>
         <p>{course.description}</p>
         <div className="detail-meta">
-          <span className={`tiny-avatar ${course.color}`}>
-            {course.initials}
-          </span>
+          <span className="tiny-avatar">{course.initials}</span>
           <strong>{course.instructor}</strong>
           <span>
-            <Icon name="star" size={15} />
+            <Icon name="star" size={14} />
             {course.rating} sample rating
           </span>
           <span>
-            <Icon name="clock" size={15} />
+            <Icon name="clock" size={14} />
             {course.duration}
           </span>
         </div>
       </div>
       <div className="detail-layout">
         <div>
-          <div className="lesson-stage">
-            <CourseArt course={course} />
-            <div className="lesson-stage-overlay">
-              <span className="pill">INTERACTIVE LESSON PREVIEW</span>
-              <h2>
-                {preview
-                  ? course.lessons[lesson]
-                  : "A new perspective is waiting."}
-              </h2>
-              <Button
-                variant="ghost"
-                className="preview-play p-0"
-                onClick={() => setPreview(!preview)}
-                aria-label={
-                  preview ? "Close lesson preview" : "Open lesson preview"
-                }
-              >
-                <Icon name={preview ? "close" : "play"} size={27} />
-              </Button>
-              <p>
-                {preview
-                  ? "Read the lesson notes below to explore this demo."
-                  : "Open a preview and get a feel for the course."}
-              </p>
-            </div>
-          </div>
-          <div className="lesson-toolbar">
-            <div>
-              <span className="muted tiny">
-                LESSON {lesson + 1} OF {course.lessons.length}
+          <article className="lesson-reader" aria-labelledby="lesson-title">
+            <header className="reader-head">
+              <span className="reader-meta">
+                Lesson {lesson + 1} of {course.lessons.length}
+                {completed.includes(lesson) && (
+                  <span className="reader-done">
+                    <Icon name="check" size={12} /> Completed
+                  </span>
+                )}
               </span>
-              <h3>{course.lessons[lesson]}</h3>
-            </div>
-            {enrolled && (
-              <Button
-                variant="ghost"
-                className={`button ${completed.includes(lesson) ? "white" : "primary"}`}
-                disabled={completed.includes(lesson)}
-                onClick={() => onComplete(lesson)}
-              >
-                <Icon name="check" size={16} />
-                {completed.includes(lesson) ? "Completed" : "Mark complete"}
-              </Button>
-            )}
-          </div>
-          {preview && (
-            <section className="lesson-notes panel">
-              <span className="eyebrow">A SMALL EXERCISE</span>
-              <h2>Notice it. Question it. Make it yours.</h2>
-              <p>
-                For this sample lesson, choose a website or app you use often.
-                Look at it through the lens of{" "}
-                <strong>{course.category.toLowerCase()}</strong>.
-              </p>
-              <ol>
-                <li>Write down one thing that works well and why.</li>
-                <li>
-                  Find one thing you would change to make the experience
-                  clearer.
-                </li>
-                <li>Sketch or describe your improvement in three sentences.</li>
+              <h2 id="lesson-title">{course.lessons[lesson]}</h2>
+              <ol className="lesson-track reader-track" aria-label={`${completed.length} of ${course.lessons.length} lessons complete`}>
+                {course.lessons.map((title, index) => (
+                  <li key={title} className={completed.includes(index) ? "is-done" : index === lesson ? "is-current" : ""}>
+                    <button
+                      type="button"
+                      aria-label={`Lesson ${index + 1}: ${title}`}
+                      disabled={!enrolled && index > 0}
+                      onClick={() => setLesson(index)}
+                    />
+                  </li>
+                ))}
               </ol>
-              <p className="demo-note">
-                Text-based demo content. Video streaming will be connected in a
-                future phase.
-              </p>
-              {enrolled && lesson < course.lessons.length - 1 && (
-                <Button
-                  variant="outline"
-                  className="button white"
-                  onClick={() => setLesson(lesson + 1)}
-                >
-                  Next lesson <Icon name="arrow" size={15} />
+            </header>
+            {unlocked ? (
+              <>
+                <div className="reader-body">
+                  <p className="reader-lead">
+                    This lesson is part of <strong>{course.title}</strong>. Read
+                    the notes, then try the exercise before you move on.
+                  </p>
+                  <p>
+                    For this sample lesson, choose a website or app you use
+                    often. Look at it through the lens of{" "}
+                    <strong>{course.category.toLowerCase()}</strong> and notice
+                    the decisions someone made for you.
+                  </p>
+                  <section className="reader-exercise" aria-label="Exercise">
+                    <span>Exercise</span>
+                    <ol>
+                      <li>Write down one thing that works well and why.</li>
+                      <li>
+                        Find one thing you would change to make the experience
+                        clearer.
+                      </li>
+                      <li>
+                        Sketch or describe your improvement in three sentences.
+                      </li>
+                    </ol>
+                  </section>
+                  <p className="demo-note">
+                    Text-based demo content. Video streaming will be connected
+                    in a future phase.
+                  </p>
+                </div>
+                <footer className="reader-foot">
+                  <Button
+                    variant="outline"
+                    disabled={lesson === 0}
+                    onClick={() => setLesson(lesson - 1)}
+                    aria-label="Previous lesson"
+                  >
+                    <span className="flip"><Icon name="arrow" size={14} /></span>
+                    Previous
+                  </Button>
+                  <div className="reader-foot-right">
+                    {enrolled ? (
+                      <Button
+                        variant={completed.includes(lesson) ? "outline" : "default"}
+                        disabled={completed.includes(lesson)}
+                        onClick={() => onComplete(lesson)}
+                      >
+                        <Icon name="check" size={14} />
+                        {completed.includes(lesson) ? "Completed" : "Mark complete"}
+                      </Button>
+                    ) : (
+                      <Button onClick={onEnroll}>
+                        Enroll to track progress <Icon name="arrow" size={14} />
+                      </Button>
+                    )}
+                    <Button
+                      variant="outline"
+                      disabled={lesson === course.lessons.length - 1 || !enrolled}
+                      onClick={() => setLesson(lesson + 1)}
+                    >
+                      Next <Icon name="arrow" size={14} />
+                    </Button>
+                  </div>
+                </footer>
+              </>
+            ) : (
+              <div className="reader-locked">
+                <p>Enroll to read this lesson and track your progress</p>
+                <Button onClick={onEnroll}>
+                  Enroll in this course <Icon name="arrow" size={14} />
                 </Button>
-              )}
-            </section>
-          )}
+              </div>
+            )}
+          </article>
           <section className="course-about">
-            <h2>Small lessons. Lasting skills.</h2>
+            <h2>About this course</h2>
             <p>
               {course.description} Each lesson gives you a practical starting
               point, a fresh perspective, and something to try right away.
             </p>
             <div className="course-benefits">
               <span>
-                <Icon name="check" />
+                <Icon name="check" size={16} />
                 Learn at your own pace
               </span>
               <span>
-                <Icon name="check" />
+                <Icon name="check" size={16} />
                 Practical exercises
               </span>
               <span>
-                <Icon name="check" />
+                <Icon name="check" size={16} />
                 Clear explanations
               </span>
               <span>
-                <Icon name="check" />
+                <Icon name="check" size={16} />
                 Track your progress
               </span>
             </div>
@@ -1189,16 +1083,11 @@ function CourseDetail({
         </div>
         <aside className="curriculum panel">
           <div className="enroll-box">
-            <span className="pill mint-pill">INCLUDED IN THE DEMO</span>
-            <h2>
-              {enrolled
-                ? "Your next step is right here."
-                : "Ready for a new chapter?"}
-            </h2>
+            <h2>{enrolled ? "Your progress" : "Start this course"}</h2>
             <p>
               {enrolled
                 ? `${completed.length} of ${course.lessons.length} lessons complete`
-                : "Explore the course and start learning at your own pace."}
+                : "Enroll to unlock every lesson and track your progress"}
             </p>
             {enrolled ? (
               <>
@@ -1208,20 +1097,20 @@ function CourseDetail({
                   aria-label={`${course.title} progress`}
                 />
                 <Button
-                  variant="default"
-                  className="button primary"
-                  onClick={() => setPreview(true)}
+                  size="lg"
+                  onClick={() => {
+                    setLesson(firstIncomplete < 0 ? 0 : firstIncomplete);
+                    document.getElementById("lesson-title")?.scrollIntoView({ behavior: "smooth", block: "center" });
+                  }}
                 >
-                  Continue learning <Icon name="play" size={16} />
+                  Continue learning <Icon name="arrow" size={14} />
                 </Button>
               </>
             ) : (
               <Button
-                variant="default"
-                className="button primary"
+                size="lg"
                 onClick={() => {
                   onEnroll();
-                  setPreview(true);
                 }}
               >
                 Enroll in this course <Icon name="arrow" size={16} />
@@ -1230,7 +1119,7 @@ function CourseDetail({
             <Button variant="ghost" className="save-detail" onClick={onSave}>
               <Icon name="bookmark" size={16} />
               {state.saved.includes(course.id)
-                ? "Saved to your wishlist"
+                ? "Saved for later"
                 : "Save for later"}
             </Button>
           </div>
@@ -1247,29 +1136,27 @@ function CourseDetail({
                   className={lesson === index ? "active-lesson" : ""}
                   onClick={() => {
                     setLesson(index);
-                    setPreview(true);
                   }}
                 >
                   <span
                     className={`lesson-number ${completed.includes(index) ? "done" : ""}`}
                   >
                     {completed.includes(index) ? (
-                      <Icon name="check" size={13} />
+                      <Icon name="check" size={12} />
                     ) : (
-                      String(index + 1).padStart(2, "0")
+                      String(index + 1)
                     )}
                   </span>
                   <span>
-                    {title}
+                    {lesson === index ? <mark className="hl">{title}</mark> : title}
                     <small>
                       {!enrolled && index > 0
-                        ? "Enroll to unlock demo"
+                        ? "Enroll to unlock"
                         : index === 0
                           ? "Preview available"
                           : "Lesson & exercise"}
                     </small>
                   </span>
-                  <Icon name="play" size={12} />
                 </Button>
               </li>
             ))}
@@ -1301,11 +1188,8 @@ function Profile({
     <>
       <div className="page-heading">
         <div>
-          <div className="eyebrow">YOUR OWN LITTLE CORNER</div>
-          <h1>
-            Make it yours<span className="heading-dot">.</span>
-          </h1>
-          <p>A few details. A little intention. Your learning journey.</p>
+          <h1>Your profile</h1>
+          <p>Your details and daily learning goal</p>
         </div>
       </div>
       <div className="profile-layout">
@@ -1317,7 +1201,6 @@ function Profile({
           </Avatar>
           <h2>{profile.name}</h2>
           <p>{profile.email}</p>
-          <span className="pill mint-pill">Curious by nature</span>
           <div className="profile-stats">
             <span>
               <strong>{state.enrolled.length}</strong>Courses
@@ -1329,7 +1212,7 @@ function Profile({
               <strong>{state.saved.length}</strong>Saved
             </span>
           </div>
-          <Button variant="outline" className="button white" onClick={onLogout}>
+          <Button variant="outline" onClick={onLogout}>
             <Icon name="logout" size={16} />
             Sign out of demo
           </Button>
@@ -1363,18 +1246,13 @@ function Profile({
                   onChange={(event) => setEmail(event.target.value)}
                 />
               </label>
-              <Button
-                variant="default"
-                className="button primary"
-                type="submit"
-              >
-                Save changes <Icon name="check" size={16} />
-              </Button>
+              <Button type="submit">Save changes</Button>
             </form>
           </Panel>
-          <Panel title="A goal that fits your day" className="profile-goal">
+          <Panel title="Daily goal" className="profile-goal">
             <p className="muted">
-              Choose your daily intention. You can always change it.
+              How many minutes a day you want to learn. You can change it any
+              time.
             </p>
             <div className="goal-options">
               {[15, 30, 45, 60].map((minutes) => (
@@ -1392,7 +1270,7 @@ function Profile({
           </Panel>
           <p className="demo-note">
             Demo profile only. Progress and saved courses are shared in this
-            browser; profiles are not separate accounts.
+            browser. Profiles are not separate accounts.
           </p>
         </div>
       </div>

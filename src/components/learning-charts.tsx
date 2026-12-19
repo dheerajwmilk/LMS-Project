@@ -47,14 +47,14 @@ export function ActivityChart() {
           >
             <CartesianGrid
               vertical={false}
-              stroke="#edf0f4"
+              stroke="#2a2a23"
               strokeDasharray="3 4"
             />
             <XAxis
               dataKey="day"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: "#8a94a6", fontSize: 10 }}
+              tick={{ fill: "#7a7a6f", fontSize: 10 }}
               tickMargin={10}
             />
             <YAxis
@@ -62,16 +62,19 @@ export function ActivityChart() {
               tickLine={false}
               domain={[0, 60]}
               ticks={[0, 30, 60]}
-              tick={{ fill: "#a0a9b7", fontSize: 10 }}
+              tick={{ fill: "#7a7a6f", fontSize: 10 }}
             />
             <Tooltip
-              cursor={{ fill: "#f3f6fb", radius: 6 }}
+              cursor={{ fill: "#22221c", radius: 6 }}
               contentStyle={{
+                backgroundColor: "#1e1e1a",
                 borderRadius: 12,
-                border: "1px solid #e8edf3",
+                border: "1px solid #3a3a31",
                 fontSize: 12,
-                boxShadow: "0 8px 24px #14234810",
+                boxShadow: "0 8px 24px rgba(0, 0, 0, 0.4)",
               }}
+              itemStyle={{ color: "#f5f5f0" }}
+              labelStyle={{ color: "#a5a599" }}
               formatter={(value) => [`${value} min`, "Learning time"]}
             />
             <Bar
@@ -84,10 +87,10 @@ export function ActivityChart() {
                   key={day.day}
                   fill={
                     index === 3
-                      ? "#4361ee"
+                      ? "#f4d83b"
                       : index === 5
-                        ? "#a4b3ff"
-                        : "#e1e7fc"
+                        ? "#5c5428"
+                        : "#2e2d24"
                   }
                 />
               ))}
@@ -98,7 +101,7 @@ export function ActivityChart() {
       <div className="mt-4 flex items-center gap-2 text-xs">
         <Badge
           variant="secondary"
-          className="gap-1 bg-emerald-50 text-emerald-700"
+          className="gap-1 bg-[#2a2718] text-[#d4c156]"
         >
           <TrendingUp className="size-3" />
           Keep showing up
@@ -143,7 +146,7 @@ export function ProgressChart({
             {(total ? data : [null]).map((_, index) => (
               <Cell
                 key={index}
-                fill={total && index === 0 ? "#4361ee" : "#edf1fb"}
+                fill={total && index === 0 ? "#f4d83b" : "#2a2a23"}
               />
             ))}
           </Pie>
@@ -154,7 +157,7 @@ export function ProgressChart({
           <strong className="text-3xl font-semibold tracking-tight">
             {done}
           </strong>
-          <span className="ml-1 text-sm text-slate-400">/{total}</span>
+          <span className="ml-1 text-sm text-[#6b6b5f]">/{total}</span>
         </div>
         <span className="mt-1 text-[11px] text-muted-foreground">
           lessons finished
